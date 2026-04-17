@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 
 import {
+  createFullChallenge,
+  createRegeneratedSection,
+} from "@/lib/generator/challenge-service";
+import {
   createChallengeRequestSchema,
   regenerateSectionRequestSchema,
 } from "@/lib/schema/challenge";
-import {
-  generateMockChallenge,
-  regenerateSection,
-} from "@/lib/generator/mock-generator";
 
 export async function POST(request: Request): Promise<NextResponse> {
   try {
@@ -15,18 +15,20 @@ export async function POST(request: Request): Promise<NextResponse> {
     const parsed = createChallengeRequestSchema.safeParse(payload);
 
     if (parsed.success) {
-      const challenge = generateMockChallenge(parsed.data.filters);
-      return NextResponse.json({ challenge });
+      const { challenge, generationSource, warning } = await createFullChallenge(
+        parsed.data.filters,
+      );
+      return NextResponse.json({ challenge, generationSource, warning });
     }
 
     const regenerateParsed = regenerateSectionRequestSchema.safeParse(payload);
     if (regenerateParsed.success) {
-      const challenge = regenerateSection(
+      const { challenge, generationSource, warning } = await createRegeneratedSection(
         regenerateParsed.data.section,
         regenerateParsed.data.currentChallenge,
         regenerateParsed.data.filters,
       );
-      return NextResponse.json({ challenge });
+      return NextResponse.json({ challenge, generationSource, warning });
     }
 
     return NextResponse.json(

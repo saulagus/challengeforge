@@ -11,6 +11,7 @@ import {
   type Challenge,
   type ChallengeFilters,
   type ChallengeSection,
+  type GenerationSource,
 } from "@/lib/schema/challenge";
 import {
   readHistory,
@@ -20,6 +21,8 @@ import {
 
 type ApiResponse = {
   challenge?: Challenge;
+  generationSource?: GenerationSource;
+  warning?: string;
   error?: {
     code: string;
     message: string;
@@ -141,6 +144,7 @@ export function ChallengeForgeApp() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [busySection, setBusySection] = useState<ChallengeSection | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [theme, setTheme] = useState<ThemeName>(() => readStoredTheme());
 
   const hasChallenge = useMemo(() => challenge !== null, [challenge]);
@@ -154,7 +158,9 @@ export function ChallengeForgeApp() {
     }
   }
 
-  async function requestChallenge(payload: object): Promise<Challenge | null> {
+  async function requestChallenge(
+    payload: object,
+  ): Promise<{ challenge: Challenge; warning?: string } | null> {
     setError(null);
     const response = await fetch("/api/challenges", {
       method: "POST",
@@ -174,7 +180,7 @@ export function ChallengeForgeApp() {
       return null;
     }
 
-    return parsed.data;
+    return { challenge: parsed.data, warning: data.warning };
   }
 
   async function generateChallenge() {
@@ -184,8 +190,9 @@ export function ChallengeForgeApp() {
       if (!generated) {
         return;
       }
-      setChallenge(generated);
-      setHistory(saveToHistory(generated));
+      setNotice(generated.warning ?? null);
+      setChallenge(generated.challenge);
+      setHistory(saveToHistory(generated.challenge));
     } finally {
       setIsGenerating(false);
     }
@@ -208,8 +215,9 @@ export function ChallengeForgeApp() {
         return;
       }
 
-      setChallenge(generated);
-      setHistory(saveToHistory(generated));
+      setNotice(generated.warning ?? null);
+      setChallenge(generated.challenge);
+      setHistory(saveToHistory(generated.challenge));
     } finally {
       setBusySection(null);
     }
@@ -245,6 +253,7 @@ export function ChallengeForgeApp() {
       timebox: item.meta.timebox,
     });
     setError(null);
+    setNotice(null);
   }
 
   function removeHistoryItem(challengeId: string) {
@@ -327,6 +336,12 @@ export function ChallengeForgeApp() {
       {error && (
         <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {error}
+        </p>
+      )}
+
+      {notice && (
+        <p className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          {notice}
         </p>
       )}
 

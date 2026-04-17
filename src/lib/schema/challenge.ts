@@ -78,6 +78,13 @@ export const regenerateSectionRequestSchema = z.object({
   currentChallenge: challengeSchema,
 });
 
+/** LLM returns all challenge fields except meta; server attaches meta. */
+export const llmChallengePayloadSchema = challengeSchema.omit({ meta: true });
+
+export const generationSourceSchema = z.enum(["mock", "gemini", "mock-fallback"]);
+
 export type Challenge = z.infer<typeof challengeSchema>;
 export type ChallengeFilters = z.infer<typeof challengeFilterSchema>;
 export type ChallengeSection = z.infer<typeof sectionSchema>;
+export type LlmChallengePayload = z.infer<typeof llmChallengePayloadSchema>;
+export type GenerationSource = z.infer<typeof generationSourceSchema>;
