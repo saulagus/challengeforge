@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ChallengeForge
 
-## Getting Started
+ChallengeForge helps students practice for hackathons by generating realistic project prompts with:
+- practical constraints
+- judging rubrics
+- MVP checklists
+- architecture blueprints
+- stretch goals
 
-First, run the development server:
+This MVP runs in `mock` mode (no API key needed), while keeping a provider-ready architecture for future OpenAI/Anthropic integration.
+
+## Why This Exists
+
+Most hackathon practice tools stop at idea generation. ChallengeForge adds execution context so you can immediately start building and evaluating your concept.
+
+## Features
+
+- Category, difficulty, and timebox filters
+- Structured challenge generation contract
+- Section-level regeneration (problem, constraints, rubric, checklist, blueprint, stretch goals)
+- Local history persistence in browser storage
+- Markdown copy and export
+
+## Tech Stack
+
+- Next.js (App Router) + TypeScript
+- Tailwind CSS
+- Zod runtime validation
+
+## Quick Start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `npm run dev`: start local development server
+- `npm run build`: production build
+- `npm run start`: run production server
+- `npm run lint`: lint project files
 
-## Learn More
+## Architecture
 
-To learn more about Next.js, take a look at the following resources:
+```text
+src/
+  app/
+    api/challenges/route.ts     # generation + section regeneration endpoint
+    page.tsx                    # entry page
+  components/
+    challengeforge-app.tsx      # UI + local state orchestration
+  lib/
+    export/markdown.ts          # markdown formatter
+    generator/mock-generator.ts # deterministic mock generation logic
+    schema/challenge.ts         # zod schemas + TS types
+    storage/history.ts          # localStorage helpers
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Environment
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Copy `.env.example` to `.env.local` when you are ready to switch from mock mode:
 
-## Deploy on Vercel
+```bash
+cp .env.example .env.local
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Roadmap
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Add provider-backed generation adapter (`GENERATOR_MODE=provider`)
+- Add lightweight CLI using shared generator core
+- Add score simulation mode using rubric weights
+- Add curated sample library in `samples/`
+
+## License
+
+MIT
